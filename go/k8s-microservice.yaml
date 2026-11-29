@@ -2,7 +2,7 @@
 version: 3
 
 vars:
-  MODULE: '{{ .MODULE | default "github.com/stuttgart-things/blueprints/repository-linting@v1.62.0" }}'
+  MODULE: '{{ .MODULE | default "github.com/stuttgart-things/blueprints/repository-linting@v3.12.4" }}'
   SRC: '{{ .SRC | default "./" }}'
   REPORT_PATH: '{{ .REPORT_PATH | default "/tmp/all-findings.txt" }}'
 

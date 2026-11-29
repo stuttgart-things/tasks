@@ -143,7 +143,7 @@ task k8sMicroservice:commit INTERACTIVE=true
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MODULE` | `github.com/stuttgart-things/blueprints/repository-linting@v1.62.0` | Dagger module for linting |
+| `MODULE` | `github.com/stuttgart-things/blueprints/repository-linting@v3.12.4` | Dagger module for linting |
 | `SRC` | `./` | Source directory to lint |
 | `BRANCH` | Current git branch | Target branch for commit and push |
 | `INTERACTIVE` | `false` | Set to `true` to enable gum-based interactive prompts |
