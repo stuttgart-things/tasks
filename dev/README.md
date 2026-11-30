@@ -75,3 +75,22 @@ includes:
   catchup:
     taskfile: https://raw.githubusercontent.com/stuttgart-things/tasks/refs/heads/main/dev/catchup.yaml
 ```
+
+### `claude.yaml`
+
+Claude Code on a dev VM: the stuttgart-things plugins from [claude-plugins](https://github.com/stuttgart-things/claude-plugins) (skills, hooks, commands) and the tools their hooks call. Include it remotely as `claude` in the global Taskfile. A new VM gets the same through `sthings.baseos.claude_code` (plugins) and `sthings.baseos.binaries` / `sthings.baseos.golang` (tools); these tasks are for existing VMs and for checking.
+
+| Task | What it does |
+|------|--------------|
+| `setup` | Adds the `MARKETPLACE` marketplace if missing (else refreshes it) and installs each plugin in `PLUGINS` that isn't installed yet. Idempotent. |
+| `update` | Refreshes the marketplace and updates every installed plugin from it. |
+| `doctor` | Installed plugins with version, and whether the sthings-dev hook tools are on `PATH` (`jq` required; `gofmt`, `goimports`, `kcl`, `actionlint`, `yq`, `shellcheck` optional: a missing one only skips its check). |
+
+Vars: `MARKETPLACE` (stuttgart-things), `MARKETPLACE_REPO` (stuttgart-things/claude-plugins), `PLUGINS` ("sthings-dev labul portal"). Plugin changes apply when Claude Code starts: restart or `claude -c` afterwards. Needs `claude`, `jq`.
+
+```yaml
+# ~/Taskfile.yml
+includes:
+  claude:
+    taskfile: https://raw.githubusercontent.com/stuttgart-things/tasks/refs/heads/main/dev/claude.yaml
+```

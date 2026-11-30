@@ -1,0 +1,98 @@
+---
+# Claude Code on a dev VM: the stuttgart-things plugins (skills, hooks,
+# commands from github.com/stuttgart-things/claude-plugins) and the tools their
+# hooks call. Meant for the global Taskfile (included remotely as `claude`):
+#
+#   task -g claude:setup    # marketplace + plugins installed (idempotent, also on a fresh VM)
+#   task -g claude:update   # marketplace refreshed, every installed plugin updated
+#   task -g claude:doctor   # plugins + versions, hook tools present or missing
+#
+# Vars (CLI `task -g claude:setup PLUGINS="sthings-dev"` or env):
+#   MARKETPLACE       marketplace name              (default stuttgart-things)
+#   MARKETPLACE_REPO  its GitHub repo               (default stuttgart-things/claude-plugins)
+#   PLUGINS           plugins to install            (default "sthings-dev labul portal")
+#
+# Plugin changes apply when Claude Code starts: restart (or `claude -c`) after
+# setup/update. New VMs get the same through sthings.baseos.claude_code; the
+# hook tools through sthings.baseos.binaries / sthings.baseos.golang.
+# Needs: claude, jq.
+version: 3
+
+vars:
+  MARKETPLACE: '{{.MARKETPLACE | default "stuttgart-things"}}'
+  MARKETPLACE_REPO: '{{.MARKETPLACE_REPO | default "stuttgart-things/claude-plugins"}}'
+  PLUGINS: '{{.PLUGINS | default "sthings-dev labul portal"}}'
+
+tasks:
+  setup:
+    desc: "claude: add the {{.MARKETPLACE}} marketplace and install {{.PLUGINS}} (idempotent)"
+    silent: true
+    preconditions:
+      - sh: command -v claude && command -v jq
+        msg: "claude and jq are needed"
+    cmds:
+      - |
+        set -euo pipefail
+        if claude plugin marketplace list 2>/dev/null | grep -q '{{.MARKETPLACE_REPO}}'; then
+          claude plugin marketplace update '{{.MARKETPLACE}}' >/dev/null
+          echo "marketplace {{.MARKETPLACE}}: updated"
+        else
+          claude plugin marketplace add '{{.MARKETPLACE_REPO}}' >/dev/null
+          echo "marketplace {{.MARKETPLACE}}: added"
+        fi
+        installed=$(claude plugin list --json | jq -r '.[].id')
+        changed=0
+        for p in {{.PLUGINS}}; do
+          id="$p@{{.MARKETPLACE}}"
+          if grep -qx "$id" <<<"$installed"; then
+            echo "$id: installed"
+          else
+            claude plugin install "$id" >/dev/null
+            echo "$id: newly installed"; changed=1
+          fi
+        done
+        [ "$changed" = 0 ] || echo "-> restart Claude Code (or claude -c) to load them"
+
+  update:
+    desc: "claude: refresh the {{.MARKETPLACE}} marketplace and update its installed plugins"
+    silent: true
+    preconditions:
+      - sh: command -v claude && command -v jq
+        msg: "claude and jq are needed"
+    cmds:
+      - |
+        set -euo pipefail
+        claude plugin marketplace update '{{.MARKETPLACE}}' >/dev/null
+        for id in $(claude plugin list --json | jq -r '.[].id | select(endswith("@{{.MARKETPLACE}}"))'); do
+          claude plugin update "$id" | tail -n 1
+        done
+        echo "-> restart Claude Code (or claude -c) if a plugin was updated"
+
+  doctor:
+    desc: "claude: installed {{.MARKETPLACE}} plugins + versions, and the tools their hooks call"
+    silent: true
+    cmds:
+      - |
+        ok()   { printf '  \033[1;32m✓\033[0m %s\n' "$*"; }
+        warn() { printf '  \033[1;33m!\033[0m %s\n' "$*"; }
+        bad()  { printf '  \033[1;31m✗\033[0m %s\n' "$*"; }
+        echo "plugins ({{.MARKETPLACE}}):"
+        if command -v claude >/dev/null && command -v jq >/dev/null; then
+          list=$(claude plugin list --json)
+          for p in {{.PLUGINS}}; do
+            v=$(jq -r --arg id "$p@{{.MARKETPLACE}}" '.[] | select(.id == $id) | "\(.version)\(if .enabled then "" else " (disabled)" end)"' <<<"$list")
+            if [ -n "$v" ]; then ok "$p $v"; else bad "$p not installed  ->  task -g claude:setup"; fi
+          done
+        else
+          bad "claude or jq missing"
+        fi
+        echo "hook tools (sthings-dev):"
+        for t in jq gofmt goimports kcl actionlint yq shellcheck; do
+          if p=$(command -v "$t"); then ok "$t  $p"
+          else
+            case "$t" in
+              jq) bad "jq  -- hooks are off without it" ;;
+              *)  warn "$t  -- missing, its check is skipped" ;;
+            esac
+          fi
+        done
