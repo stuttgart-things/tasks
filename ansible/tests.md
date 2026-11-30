@@ -12,7 +12,7 @@ Collection of reusable Ansible automation tasks using Dagger.
 Install RKE2 on a single node with Cilium CNI and LoadBalancer configuration:
 
 ```bash
-dagger call -m github.com/stuttgart-things/blueprints/vm@v3.12.4 \
+dagger call -m github.com/stuttgart-things/blueprints/vm@v3.12.5 \
   execute-ansible \
   --playbooks "sthings.baseos.setup,sthings.rke.rke2" \
   --hosts "10.31.103.27" \
