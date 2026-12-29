@@ -1,7 +1,7 @@
 ---
 version: 3
 vars:
-  DAGGER_MODULE: github.com/stuttgart-things/dagger/crane
+  DAGGER_MODULE: github.com/stuttgart-things/dagger/crane@v0.143.0
   SOURCE_IMAGE: ttl.sh/example:latest
   TARGET_IMAGE: ghcr.io/stuttgart-things/example:latest
   TARGET_USERNAME: ""
