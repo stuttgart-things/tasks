@@ -4,7 +4,7 @@ tasks:
   create-kind-cluster:
     desc: Create a Kind Kubernetes cluster using Dagger Kind module
     vars:
-      MODULE: github.com/stuttgart-things/dagger/kcl
+      MODULE: github.com/stuttgart-things/dagger/kcl@v0.143.0
       OCI_SOURCE: ghcr.io/stuttgart-things/kind-cluster:0.1.0
       DEFAULT_CLUSTER_NAME: dev
       DEFAULT_PORT_RANGE_START: 32100

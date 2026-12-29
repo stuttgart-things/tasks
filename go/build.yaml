@@ -4,7 +4,7 @@ tasks:
   build:
     desc: Build Go binary with ldflags (non-interactive, for calling from other taskfiles)
     vars:
-      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go"}}'
+      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v0.143.0"}}'
       SRC: '{{.SRC | default "."}}'
       GO_VERSION: '{{.GO_VERSION | default "1.25.6"}}'
       OS: '{{.OS | default "linux"}}'
@@ -32,7 +32,7 @@ tasks:
   release:
     desc: Release Go binary with goreleaser via Dagger
     vars:
-      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go"}}'
+      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v0.143.0"}}'
       SRC: '{{.SRC | default "."}}'
       GITHUB_TOKEN_ENV: '{{.GITHUB_TOKEN_ENV | default "GITHUB_TOKEN"}}'
       CHECK_ONLY: '{{.CHECK_ONLY | default "false"}}'
