@@ -4,7 +4,7 @@ tasks:
   build:
     desc: Build Go binary with ldflags (non-interactive, for calling from other taskfiles)
     vars:
-      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v0.143.0"}}'
+      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v1.0.0"}}'
       SRC: '{{.SRC | default "."}}'
       GO_VERSION: '{{.GO_VERSION | default "1.25.6"}}'
       OS: '{{.OS | default "linux"}}'
@@ -22,8 +22,7 @@ tasks:
           --go-version "{{ .GO_VERSION }}" \
           --os {{ .OS }} \
           --arch {{ .ARCH }} \
-          {{if .PACKAGE_NAME}}--package-name {{ .PACKAGE_NAME }} \{{end}}
-          --ldflags "{{ .LDFLAGS }}" \
+          {{if .PACKAGE_NAME}}--package-name {{ .PACKAGE_NAME }} {{end}}--ldflags "{{ .LDFLAGS }}" \
           --go-main-file {{ .GO_MAIN_FILE }} \
           --bin-name {{ .BIN_NAME }} \
           export --path={{ .OUTPUT_PATH }} \
@@ -32,7 +31,7 @@ tasks:
   release:
     desc: Release Go binary with goreleaser via Dagger
     vars:
-      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v0.143.0"}}'
+      DAGGER_MODULE: '{{.DAGGER_MODULE | default "github.com/stuttgart-things/dagger/go@v1.0.0"}}'
       SRC: '{{.SRC | default "."}}'
       GITHUB_TOKEN_ENV: '{{.GITHUB_TOKEN_ENV | default "GITHUB_TOKEN"}}'
       CHECK_ONLY: '{{.CHECK_ONLY | default "false"}}'
@@ -42,7 +41,7 @@ tasks:
       - |
         dagger call -m {{ .DAGGER_MODULE }} release \
           --src {{ .SRC }} \
-          --token=env:{{ .GITHUB_TOKEN_ENV }} \
+          --token=env://{{ .GITHUB_TOKEN_ENV }} \
           --check-only={{ .CHECK_ONLY }} \
           --progress plain -vv \
           --releaser-version {{ .RELEASER_VERSION }} \

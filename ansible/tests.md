@@ -12,12 +12,12 @@ Collection of reusable Ansible automation tasks using Dagger.
 Install RKE2 on a single node with Cilium CNI and LoadBalancer configuration:
 
 ```bash
-dagger call -m github.com/stuttgart-things/blueprints/vm@v3.12.4 \
+dagger call -m github.com/stuttgart-things/blueprints/vm@v4.0.0 \
   execute-ansible \
   --playbooks "sthings.baseos.setup,sthings.rke.rke2" \
   --hosts "10.31.103.27" \
-  --ssh-user=env:SSH_USER \
-  --ssh-password=env:SSH_PASSWORD \
+  --ssh-user=env://SSH_USER \
+  --ssh-password=env://SSH_PASSWORD \
   --parameters="install_rke2=true \
     rke2_state=present \
     rke2_k8s_version=1.33.4 \
@@ -30,7 +30,7 @@ dagger call -m github.com/stuttgart-things/blueprints/vm@v3.12.4 \
     cilium_lbrange_stop_ip=10.31.103.8 \
     ingress_service_type=LoadBalancer" \
   --requirements="/home/sthings/projects/ansible/requirements.yaml" \
-  --inventoryType="cluster" \
+  --inventory-type="cluster" \
   --progress plain -vv
 ```
 
@@ -40,10 +40,10 @@ dagger call -m github.com/stuttgart-things/blueprints/vm@v3.12.4 \
 |-----------|-------|-------------|
 | `--playbooks` | `sthings.baseos.setup,sthings.rke.rke2` | Playbooks to execute |
 | `--hosts` | `10.31.103.27` | Target host(s) |
-| `--ssh-user` | `env:SSH_USER` | SSH username from environment |
-| `--ssh-password` | `env:SSH_PASSWORD` | SSH password from environment |
+| `--ssh-user` | `env://SSH_USER` | SSH username from environment |
+| `--ssh-password` | `env://SSH_PASSWORD` | SSH password from environment |
 | `--requirements` | Path to requirements.yaml | Ansible Galaxy requirements |
-| `--inventoryType` | `cluster` | Inventory type |
+| `--inventory-type` | `cluster` | Inventory type |
 | `--progress` | `plain` | Progress output format |
 
 ### Ansible Parameters

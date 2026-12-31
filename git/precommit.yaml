@@ -4,7 +4,7 @@ vars:
   PROJECT_NAME:
     sh: echo ${PWD##*/}
   LINTING_MODULE: github.com/stuttgart-things/dagger/linting
-  LINTING_MODULE_VERSION: v0.74.0
+  LINTING_MODULE_VERSION: v1.0.0
 
 tasks:
   run-pre-commit:

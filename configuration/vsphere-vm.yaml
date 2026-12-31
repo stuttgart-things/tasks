@@ -8,8 +8,8 @@ tasks:
   render-vsphere-vm-config:
     desc: Render vSphere VM configuration and create PR using Dagger
     vars:
-      MODULE: /home/sthings/projects/blueprints/configuration #github.com/stuttgart-things/blueprints/configuration
-      VERSION: v1.34.1
+      MODULE: github.com/stuttgart-things/blueprints/configuration
+      VERSION: v4.0.0
       FUNCTION: vsphere-vm
       ENV:
         sh: |
@@ -150,12 +150,10 @@ tasks:
         VM Count: {{ .VM_COUNT }}
         Resources: {{ .VM_CPU }} vCPU, {{ .VM_RAM }} GB RAM, {{ .VM_DISK }} GB Disk"
 
-        #@{{ .VERSION }}
-
-        dagger call -m {{ .MODULE }} {{ .FUNCTION }} \
+        dagger call -m {{ .MODULE }}@{{ .VERSION }} {{ .FUNCTION }} \
         --src ./ \
         --config-parameters "name={{ .VM_NAME }},count={{ .VM_COUNT }},ram=$(({{ .VM_RAM }} * 1024)),template={{ .VM_TEMPLATE }},disk={{ .VM_DISK }},cpu={{ .VM_CPU }},firmware={{ .VM_FIRMWARE }},vm_folder={{ .VM_FOLDER }},datacenter={{ .DATACENTER }},datastore={{ .DATASTORE }},resourcePool={{ .RESOURCE_POOL }},network={{ .NETWORK }},useVault={{ .USE_VAULT }},vaultSecretPath={{ .VAULT_SECRET_PATH }},ansibleRequirementsFile=./requirements.yaml" \
-        --token=env:GITHUB_TOKEN \
+        --token=env://GITHUB_TOKEN \
         --repository "{{ .REPOSITORY }}" \
         --branch-name "{{ .BRANCH_NAME }}" \
         --commit-message "{{ .COMMIT_MESSAGE }}" \

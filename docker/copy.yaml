@@ -1,11 +1,11 @@
 ---
 version: 3
 vars:
-  DAGGER_MODULE: github.com/stuttgart-things/dagger/crane@v0.143.0
+  DAGGER_MODULE: github.com/stuttgart-things/dagger/crane@v1.0.0
   SOURCE_IMAGE: ttl.sh/example:latest
   TARGET_IMAGE: ghcr.io/stuttgart-things/example:latest
   TARGET_USERNAME: ""
-  TARGET_PASSWORD: env:GITHUB_TOKEN # pragma: allowlist secret
+  TARGET_PASSWORD: env://GITHUB_TOKEN # pragma: allowlist secret
 
 tasks:
   copy-image-interactive:
@@ -18,7 +18,7 @@ tasks:
       USERNAME:
         sh: 'gum input --placeholder "Target registry username" --value "{{ .TARGET_USERNAME }}" --header "TARGET USERNAME"'
       PASSWORD:
-        sh: 'gum input --placeholder "Target registry password (e.g., env:GITHUB_TOKEN)" --value "{{ .TARGET_PASSWORD }}" --header "TARGET PASSWORD"'
+        sh: 'gum input --placeholder "Target registry password (e.g., env://GITHUB_TOKEN)" --value "{{ .TARGET_PASSWORD }}" --header "TARGET PASSWORD"'
     cmds:
       - |
         dagger call -m {{ .DAGGER_MODULE }} copy \

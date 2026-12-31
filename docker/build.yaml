@@ -5,7 +5,7 @@ vars:
     sh: basename "{{ .USER_WORKING_DIR }}"
   IMAGE_TAG:
     sh: date +"%y.%m%d.%H%M"
-  DAGGER_MODULE: github.com/stuttgart-things/dagger/docker@v0.143.0
+  DAGGER_MODULE: github.com/stuttgart-things/dagger/docker@v1.0.0
   IMAGE_CONTEXT: '{{ .SRC | default .USER_WORKING_DIR }}'
   TARGET_IMAGE_REGISTRY: ttl.sh
   TARGET_IMAGE_NAME: "{{ .PROJECT_NAME }}"

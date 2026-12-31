@@ -15,7 +15,7 @@ tasks:
     vars:
       TEMP_REQUIREMENTS: /tmp/requirements.yaml
       MODULE: github.com/stuttgart-things/blueprints/vm
-      VERSION: v1.34.0
+      VERSION: v4.0.0
       FUNCTION: execute-ansible
       DEFAULT_REQUIREMENTS_URL: https://raw.githubusercontent.com/stuttgart-things/ansible/refs/heads/main/requirements.yaml
       REQUIREMENTS_SOURCE:
@@ -64,14 +64,19 @@ tasks:
       PARAMS:
         sh: |
           gum input --placeholder "Parameters e.g. manage_filesystem=true,lvm_var_sizing=50%"
+    # Dagger 1.0 takes secrets only as references. The names differ from
+    # SSH_USER/SSH_PASSWORD because the shell environment wins over `env`.
+    env:
+      VM_SSH_USER: "{{ .SSH_USER }}"
+      VM_SSH_PASSWORD: "{{ .SSH_PASSWORD }}"
     cmds:
       - |
         dagger call -m {{ .MODULE }}@{{ .VERSION }} {{ .FUNCTION }} \
           --playbooks "{{ .PLAYBOOKS }}" \
           --requirements "{{ .REQUIREMENTS_FILE }}" \
           --hosts "{{ .HOSTS }}" \
-          --ssh-user "{{ .SSH_USER }}" \
-          --ssh-password "{{ .SSH_PASSWORD }}" \
+          --ssh-user env://VM_SSH_USER \
+          --ssh-password env://VM_SSH_PASSWORD \
           --parameters "{{ .PARAMS }}" \
           --progress plain -vv
 
@@ -79,7 +84,7 @@ tasks:
     desc: Execute Ansible playbook on remote host without src/inventory (env-bound SSH creds, optional requirements file)
     vars:
       MODULE: github.com/stuttgart-things/blueprints/vm
-      VERSION: v2.0.0
+      VERSION: v4.0.0
       FUNCTION: execute-ansible
       HOSTS:
         sh: |
@@ -100,6 +105,6 @@ tasks:
           --playbooks "{{ .PLAYBOOKS }}" \
           --hosts "{{ .HOSTS }}" \
           {{ if .REQUIREMENTS_FILE }}--requirements "{{ .REQUIREMENTS_FILE }}" \
-          {{ end }}--ssh-user=env:SSH_USER \
-          --ssh-password=env:SSH_PASSWORD \
+          {{ end }}--ssh-user=env://SSH_USER \
+          --ssh-password=env://SSH_PASSWORD \
           --progress plain -vv
