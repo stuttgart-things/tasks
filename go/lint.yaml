@@ -4,7 +4,7 @@ tasks:
   lint-go:
     desc: Lint Go project (non-interactive, for calling from other taskfiles)
     vars:
-      MODULE: '{{.MODULE | default "github.com/stuttgart-things/dagger/go@v0.75.0"}}'
+      MODULE: '{{.MODULE | default "github.com/stuttgart-things/dagger/go@v1.0.0"}}'
       SRC: '{{.SRC | default "."}}'
       TIMEOUT: '{{.TIMEOUT | default "300s"}}'
     cmds:
@@ -19,7 +19,7 @@ tasks:
     vars:
       MODULE:
         sh: |
-          gum input --placeholder "Dagger module" --value "github.com/stuttgart-things/dagger/go@v0.75.0"
+          gum input --placeholder "Dagger module" --value "github.com/stuttgart-things/dagger/go@v1.0.0"
       SRC:
         sh: |
           gum input --placeholder "Source directory" --value "."
@@ -36,7 +36,7 @@ tasks:
   run-lint-stage:
     desc: Lint/validate multiple technologies (non-interactive, for calling from other taskfiles)
     vars:
-      CI_MODULE: '{{.CI_MODULE | default "github.com/stuttgart-things/blueprints/go-microservice@v3.12.4"}}'
+      CI_MODULE: '{{.CI_MODULE | default "github.com/stuttgart-things/blueprints/go-microservice@v4.0.0"}}'
       FUNCTION: '{{.FUNCTION | default "run-static-stage"}}'
       SRC: '{{.SRC | default .USER_WORKING_DIR}}'
       TEST: '{{.TEST | default "false"}}'
@@ -47,8 +47,8 @@ tasks:
       - |
         dagger call -m {{ .CI_MODULE }} {{ .FUNCTION }} \
         --src {{ .SRC }} \
-        --lintCanFail={{ .LINT_CAN_FAIL }} \
-        --go-Version={{ .GO_VERSION }} \
+        --lint-can-fail={{ .LINT_CAN_FAIL }} \
+        --go-version={{ .GO_VERSION }} \
         --test={{ .TEST }} \
         --progress plain -vv \
         export --path={{ .REPORT_PATH }}
@@ -59,7 +59,7 @@ tasks:
     vars:
       CI_MODULE:
         sh: |
-          gum input --placeholder "CI Module" --value "github.com/stuttgart-things/blueprints/go-microservice@v3.12.4"
+          gum input --placeholder "CI Module" --value "github.com/stuttgart-things/blueprints/go-microservice@v4.0.0"
       FUNCTION:
         sh: |
           gum input --placeholder "Function name" --value "run-static-stage"
@@ -82,8 +82,8 @@ tasks:
       - |
         dagger call -m {{ .CI_MODULE }} {{ .FUNCTION }} \
         --src {{ .SRC }} \
-        --lintCanFail={{ .LINT_CAN_FAIL }} \
-        --go-Version={{ .GO_VERSION }} \
+        --lint-can-fail={{ .LINT_CAN_FAIL }} \
+        --go-version={{ .GO_VERSION }} \
         --test={{ .TEST }} \
         --progress plain -vv \
         export --path={{ .REPORT_PATH }}

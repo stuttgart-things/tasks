@@ -2,7 +2,7 @@
 version: 3
 vars:
   BLUEPRINT_CROSSPLANE_MODULE: github.com/stuttgart-things/blueprints/crossplane-configuration
-  BLUEPRINT_CROSSPLANE_MODULE_VERSION: "@v1.40.0"
+  BLUEPRINT_CROSSPLANE_MODULE_VERSION: "@v4.0.0"
 
 tasks:
   create-new-configuration:
@@ -155,11 +155,11 @@ tasks:
 
         # Execute dagger command
         dagger call -m {{ .BLUEPRINT_CROSSPLANE_MODULE }}{{ .BLUEPRINT_CROSSPLANE_MODULE_VERSION }} add-cluster \
-        --clusterName=${CLUSTER_NAME} \
+        --cluster-name=${CLUSTER_NAME} \
         --deploy-to-cluster=${DEPLOY_TO_CLUSTER} \
         --kubeconfig-cluster file://${KUBECONFIG_CLUSTER} \
         ${KUBECONFIG_CROSSPLANE_ARG} \
-        --crossplaneNamespace=${CROSSPLANE_NS} \
+        --crossplane-namespace=${CROSSPLANE_NS} \
         --providers=${PROVIDERS} \
         export --path=${OUTPUT_PATH} \
         --progress plain -vv

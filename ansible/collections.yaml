@@ -6,7 +6,7 @@ tasks:
     desc: Update Ansible requirements.yaml file with latest collection versions
     vars:
       MODULE: github.com/stuttgart-things/dagger/dependencies
-      VERSION: v0.53.0
+      VERSION: v1.0.0
       FUNCTION: apply-ansible-updates
       DEFAULT_REQUIREMENTS_URL: https://raw.githubusercontent.com/stuttgart-things/ansible/refs/heads/main/requirements.yaml
       REQUIREMENTS_SOURCE:

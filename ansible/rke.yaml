@@ -6,7 +6,7 @@ tasks:
     desc: Execute Ansible playbook for K3S cluster on remote host using Dagger VM module
     vars:
       MODULE: github.com/stuttgart-things/blueprints/vm
-      VERSION: v1.34.0
+      VERSION: v4.0.0
       FUNCTION: execute-ansible
       DEFAULT_REQUIREMENTS_URL: https://raw.githubusercontent.com/stuttgart-things/ansible/refs/heads/main/requirements.yaml
       REQUIREMENTS_SOURCE:
@@ -72,18 +72,18 @@ tasks:
         dagger call -m {{ .MODULE }}@{{ .VERSION }} {{ .FUNCTION }} \
         --playbooks "{{ .PLAYBOOKS }}" \
         --hosts "{{ .HOSTS }}" \
-        --ssh-user=env:SSH_USER \
-        --ssh-password=env:SSH_PASSWORD \
+        --ssh-user=env://SSH_USER \
+        --ssh-password=env://SSH_PASSWORD \
         --parameters="{{ .GENERAL_PARAMS }} {{ .CILIUM_PARAMS }} {{ .INGRESS_NGINX_PARAMS }}" \
         --requirements ${REQUIREMENTS_FILE} \
-        --inventoryType="cluster" \
+        --inventory-type="cluster" \
         --progress plain -vv
 
   create-configure-rke2-cluster:
     desc: Execute Ansible playbook for RKE2 cluster on remote host using Dagger VM module
     vars:
       MODULE: github.com/stuttgart-things/blueprints/vm
-      VERSION: v1.34.0
+      VERSION: v4.0.0
       FUNCTION: execute-ansible
       DEFAULT_REQUIREMENTS_URL: https://raw.githubusercontent.com/stuttgart-things/ansible/refs/heads/main/templates/requirements-data.yaml
       REQUIREMENTS_SOURCE:
@@ -136,9 +136,9 @@ tasks:
         dagger call -m {{ .MODULE }}@{{ .VERSION }} {{ .FUNCTION }} \
         --playbooks "{{ .PLAYBOOKS }}" \
         --hosts "{{ .HOSTS }}" \
-        --ssh-user=env:SSH_USER \
-        --ssh-password=env:SSH_PASSWORD \
+        --ssh-user=env://SSH_USER \
+        --ssh-password=env://SSH_PASSWORD \
         --parameters="{{ .GENERAL_PARAMS }} {{ .CILIUM_PARAMS }} {{ .INGRESS_NGINX_PARAMS }}" \
-        --requirementsData="{{ .REQUIREMENTS_SOURCE }}" \
-        --inventoryType="cluster" \
+        --requirements-data="{{ .REQUIREMENTS_SOURCE }}" \
+        --inventory-type="cluster" \
         --progress plain -vv
